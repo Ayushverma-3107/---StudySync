@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudySync - Smart Student Planner</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#4e91fc">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+  <nav>
+    <div class="nav-brand">
+      <h1> StudySync</h1>
+      <span class="status-indicator" id="syncStatus">🟢 Synced</span>
+    </div>
+    <div class="tabs">
+      <button onclick="showSection('dashboard')" class="tab-btn active">📊 Dashboard</button>
+      <button onclick="showSection('subjects')" class="tab-btn">📚 Subjects</button>
+      <button onclick="showSection('planner')" class="tab-btn">🗓️ Timetable</button>
+      <button onclick="showSection('checklist')" class="tab-btn">✅ Checklist</button>
+      <button onclick="showSection('workout')" class="tab-btn">🏋️ Workout</button>
+      <button onclick="showSection('academics')" class="tab-btn">📖 Academics</button>
+    </div>
+    <div class="nav-controls">
+      <button onclick="toggleNotifications()" id="notifBtn" title="Toggle Notifications">🔔</button>
+      <button onclick="toggleMode()" id="modeBtn">🌙 Dark</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- Dashboard Section -->
+    <section id="dashboard" class="tab-section active">
+      <h2>📊 Dashboard</h2>
+      <div class="dashboard-grid">
+        <div class="stats-card">
+          <div class="stat-icon">📚</div>
+          <div class="stat-info">
+            <div class="stat-number" id="totalSubjects">0</div>
+            <div class="stat-label">Subjects</div>
+          </div>
+        </div>
+        <div class="stats-card">
+          <div class="stat-icon">🗓️</div>
+          <div class="stat-info">
+            <div class="stat-number" id="totalClasses">0</div>
+            <div class="stat-label">Classes Today</div>
+          </div>
+        </div>
+        <div class="stats-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-info">
+            <div class="stat-number" id="completedTasks">0</div>
+            <div class="stat-label">Tasks Done</div>
+          </div>
+        </div>
+        <div class="stats-card">
+          <div class="stat-icon">🏋️</div>
+          <div class="stat-info">
+            <div class="stat-number" id="workoutStreak">0</div>
+            <div class="stat-label">Workout Streak</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="quick-actions">
+        <h3>🚀 Quick Actions</h3>
+        <div class="action-buttons">
+          <button onclick="showSection('subjects')" class="action-btn">
+            <span>📚</span>
+            <span>Add Subject</span>
+          </button>
+          <button onclick="showSection('planner')" class="action-btn">
+            <span>🗓️</span>
+            <span>Schedule Class</span>
+          </button>
+          <button onclick="showSection('checklist')" class="action-btn">
+            <span>✅</span>
+            <span>Add Task</span>
+          </button>
+          <button onclick="showSection('workout')" class="action-btn">
+            <span>🏋️</span>
+            <span>Log Workout</span>
+          </button>
+        </div>
+      </div>
+      
+      <div class="today-schedule">
+        <h3>📅 Today's Schedule</h3>
+        <div id="todaySchedule" class="schedule-preview">
+          <p class="no-schedule">No classes scheduled for today</p>
+        </div>
+      </div>
+    </section>
+    <section id="subjects" class="tab-section">
+      <h2>📚 Subjects</h2>
+      <div class="input-group">
+        <input type="text" id="subjectInput" placeholder="Add new subject (e.g., Mathematics, Physics)">
+        <input type="color" id="subjectColor" value="#4e91fc" title="Choose subject color">
+        <button onclick="addSubject()" class="btn-primary">📝 Add Subject</button>
+      </div>
+      <div class="subjects-grid" id="subjectList"></div>
+    </section>
+
+    <section id="planner" class="tab-section">
+      <h2>🗓️ Smart Timetable</h2>
+      <div class="planner-controls">
+        <div class="input-row">
+          <select id="daySelect">
+            <option value="Monday">Monday</option>
+            <option value="Tuesday">Tuesday</option>
+            <option value="Wednesday">Wednesday</option>
+            <option value="Thursday">Thursday</option>
+            <option value="Friday">Friday</option>
+            <option value="Saturday">Saturday</option>
+            <option value="Sunday">Sunday</option>
+          </select>
+          <select id="subjectSelect">
+            <option value="">Select Subject</option>
+          </select>
+        </div>
+        <div class="input-row">
+          <input type="time" id="startTime" title="Start time">
+          <span class="time-separator">to</span>
+          <input type="time" id="endTime" title="End time">
+          <input type="text" id="roomInput" placeholder="Room/Location (optional)">
+        </div>
+        <button onclick="addToPlanner()" class="btn-primary">➕ Add to Timetable</button>
+      </div>
+      
+      <div class="week-view">
+        <div class="day-column" data-day="Monday">
+          <h4>Monday</h4>
+          <div class="day-classes"></div>
+        </div>
+        <div class="day-column" data-day="Tuesday">
+          <h4>Tuesday</h4>
+          <div class="day-classes"></div>
+        </div>
+        <div class="day-column" data-day="Wednesday">
+          <h4>Wednesday</h4>
+          <div class="day-classes"></div>
+        </div>
+        <div class="day-column" data-day="Thursday">
+          <h4>Thursday</h4>
+          <div class="day-classes"></div>
+        </div>
+        <div class="day-column" data-day="Friday">
+          <h4>Friday</h4>
+          <div class="day-classes"></div>
+        </div>
+        <div class="day-column" data-day="Saturday">
+          <h4>Saturday</h4>
+          <div class="day-classes"></div>
+        </div>
+        <div class="day-column" data-day="Sunday">
+          <h4>Sunday</h4>
+          <div class="day-classes"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="checklist" class="tab-section">
+      <h2>✅ Smart Checklist</h2>
+      <div class="input-group">
+        <input type="text" id="checklistInput" placeholder="Add task (e.g., Complete Math homework)">
+        <select id="prioritySelect">
+          <option value="low">🟢 Low</option>
+          <option value="medium" selected>🟡 Medium</option>
+          <option value="high">🔴 High</option>
+        </select>
+        <input type="date" id="dueDate" title="Due date">
+        <button onclick="addChecklistItem()" class="btn-primary">➕ Add Task</button>
+      </div>
+      
+      <div class="checklist-filters">
+        <button onclick="filterTasks('all')" class="filter-btn active">All</button>
+        <button onclick="filterTasks('pending')" class="filter-btn">Pending</button>
+        <button onclick="filterTasks('completed')" class="filter-btn">Completed</button>
+        <button onclick="filterTasks('high')" class="filter-btn">High Priority</button>
+      </div>
+      
+      <div class="progress-bar">
+        <div class="progress-fill" id="taskProgress"></div>
+        <span class="progress-text" id="progressText">0% Complete</span>
+      </div>
+      
+      <ul id="checklistItems" class="modern-checklist"></ul>
+    </section>
+
+    <section id="workout" class="tab-section">
+      <h2>🏋️ Fitness Tracker</h2>
+      <div class="input-group">
+        <input type="text" id="workoutInput" placeholder="Workout activity (e.g., 30 min jogging)">
+        <input type="number" id="workoutDuration" placeholder="Duration (min)" min="1">
+        <select id="workoutType">
+          <option value="cardio">🏃 Cardio</option>
+          <option value="strength">🏋️ Strength</option>
+          <option value="flexibility">🧘 Flexibility</option>
+          <option value="sports">⚽ Sports</option>
+        </select>
+        <button onclick="addWorkout()" class="btn-primary">➕ Log Workout</button>
+      </div>
+      
+      <div class="workout-stats">
+        <div class="stat-box">
+          <div class="stat-value" id="totalWorkouts">0</div>
+          <div class="stat-label">Total Workouts</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="totalMinutes">0</div>
+          <div class="stat-label">Minutes</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="currentStreak">0</div>
+          <div class="stat-label">Day Streak</div>
+        </div>
+      </div>
+      
+      <ul id="workoutList" class="workout-list"></ul>
+    </section>
+
+    <section id="academics" class="tab-section">
+      <h2>📖 Academic Goals</h2>
+      <div class="input-group">
+        <input type="text" id="academicInput" placeholder="Academic goal (e.g., Master calculus concepts)">
+        <select id="goalCategory">
+          <option value="study">📚 Study Goal</option>
+          <option value="exam">📝 Exam Prep</option>
+          <option value="project">📁 Project</option>
+          <option value="skill">🎨 Skill Development</option>
+        </select>
+        <input type="date" id="goalDeadline" title="Target date">
+        <button onclick="addAcademic()" class="btn-primary">➕ Add Goal</button>
+      </div>
+      
+      <div class="goals-overview">
+        <div class="goal-stat">
+          <span class="goal-count" id="activeGoals">0</span>
+          <span class="goal-label">Active Goals</span>
+        </div>
+        <div class="goal-stat">
+          <span class="goal-count" id="completedGoals">0</span>
+          <span class="goal-label">Completed</span>
+        </div>
+      </div>
+      
+      <ul id="academicList" class="goals-list"></ul>
+    </section>
+
+    <div class="app-controls">
+      <button onclick="exportData()" class="control-btn">📎 Export Data</button>
+      <input type="file" id="fileInput" onchange="importData()" style="display: none;">
+      <button onclick="document.getElementById('fileInput').click()" class="control-btn">📎 Import Data</button>
+      <button onclick="window.print()" class="control-btn">🖨️ Print</button>
+      <button onclick="clearAllData()" class="control-btn danger">🗑️ Clear All</button>
+    </div>
+  </div>
+
+  <footer>
+    <p>Made with ❤️ by 4 BUGS | © 2025 StudySync</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
